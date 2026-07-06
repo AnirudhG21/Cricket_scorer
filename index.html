@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Scorer Pro — Premium Live Scoring</title>
+    <meta name="description" content="Premium cricket scoring application for tournaments, schools, academies and professional scorers. Real-time scoring with detailed analytics.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SETUP SCREEN                                -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="setup-screen" class="screen">
+        <div class="setup-container">
+            <div class="setup-logo">
+                <span class="logo-icon">🏏</span>
+                <h1>Cricket Scorer <span class="logo-accent">Pro</span></h1>
+                <p class="logo-tagline">Premium Live Scoring Dashboard</p>
+            </div>
+
+            <div class="setup-card glass-card">
+                <h2 class="setup-title">New Match Setup</h2>
+
+                <div class="form-group">
+                    <label for="team1-input">Team 1</label>
+                    <input type="text" id="team1-input" placeholder="e.g. India" maxlength="30" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="team2-input">Team 2</label>
+                    <input type="text" id="team2-input" placeholder="e.g. Australia" maxlength="30" autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="overs-input">Number of Overs <span class="optional-tag">Optional</span></label>
+                    <input type="number" id="overs-input" placeholder="Leave blank for unlimited" min="1" max="100">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="toss-select">Toss Winner</label>
+                        <select id="toss-select">
+                            <option value="">Select winner</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="bat-first-select">Bats First</label>
+                        <select id="bat-first-select">
+                            <option value="">Who bats first?</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="setup-actions">
+                    <button id="start-match-btn" class="btn btn-primary btn-lg">
+                        <span class="btn-icon">▶</span> Start Match
+                    </button>
+                    <button id="skip-overs-btn" class="btn btn-outline btn-lg">
+                        ∞ Skip Overs (Unlimited)
+                    </button>
+                </div>
+            </div>
+
+            <p class="setup-footer">All data stored locally in your browser. No sign-up required.</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- SCORING SCREEN                              -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="scoring-screen" class="screen hidden">
+
+        <!-- ─── Score Header ─── -->
+        <header id="score-header" class="glass-card">
+            <div class="header-top">
+                <div class="header-team">
+                    <span class="innings-badge" id="innings-badge">1st Innings</span>
+                    <h2 id="batting-team-name">Team</h2>
+                </div>
+                <div class="header-score">
+                    <span class="score-runs" id="hdr-runs">0</span>
+                    <span class="score-sep">/</span>
+                    <span class="score-wickets" id="hdr-wickets">0</span>
+                </div>
+                <div class="header-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">Overs</span>
+                        <span class="meta-value" id="hdr-overs">0.0</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">CRR</span>
+                        <span class="meta-value" id="hdr-crr">0.00</span>
+                    </div>
+                    <div class="meta-item" id="target-container" style="display:none">
+                        <span class="meta-label">Target</span>
+                        <span class="meta-value" id="hdr-target">—</span>
+                    </div>
+                    <div class="meta-item" id="rrr-container" style="display:none">
+                        <span class="meta-label">RRR</span>
+                        <span class="meta-value" id="hdr-rrr">—</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-bottom">
+                <div class="match-status-bar" id="match-status">Match in progress</div>
+                <div class="last-six-balls" id="last-six-balls"></div>
+            </div>
+        </header>
+
+        <!-- ─── Dashboard Grid ─── -->
+        <main class="dashboard-grid">
+
+            <!-- ▬▬▬ LEFT COLUMN: Players ▬▬▬ -->
+            <section class="col-players">
+
+                <!-- Batsmen Card -->
+                <div class="card glass-card">
+                    <h3 class="card-title"><span class="card-icon">🏏</span> Batsmen</h3>
+                    <div class="batsmen-container">
+                        <div class="batsman-row" id="striker-row">
+                            <div class="batsman-name"><span class="striker-dot"></span><span id="striker-name">—</span><span class="on-strike-tag">*</span></div>
+                            <div class="batsman-stats">
+                                <div class="bstat"><span class="bstat-val" id="striker-runs">0</span><span class="bstat-lbl">R</span></div>
+                                <div class="bstat"><span class="bstat-val" id="striker-balls">0</span><span class="bstat-lbl">B</span></div>
+                                <div class="bstat"><span class="bstat-val" id="striker-fours">0</span><span class="bstat-lbl">4s</span></div>
+                                <div class="bstat"><span class="bstat-val" id="striker-sixes">0</span><span class="bstat-lbl">6s</span></div>
+                                <div class="bstat"><span class="bstat-val" id="striker-sr">0.00</span><span class="bstat-lbl">SR</span></div>
+                            </div>
+                        </div>
+                        <div class="batsman-divider"></div>
+                        <div class="batsman-row" id="non-striker-row">
+                            <div class="batsman-name"><span id="non-striker-name">—</span></div>
+                            <div class="batsman-stats">
+                                <div class="bstat"><span class="bstat-val" id="ns-runs">0</span><span class="bstat-lbl">R</span></div>
+                                <div class="bstat"><span class="bstat-val" id="ns-balls">0</span><span class="bstat-lbl">B</span></div>
+                                <div class="bstat"><span class="bstat-val" id="ns-fours">0</span><span class="bstat-lbl">4s</span></div>
+                                <div class="bstat"><span class="bstat-val" id="ns-sixes">0</span><span class="bstat-lbl">6s</span></div>
+                                <div class="bstat"><span class="bstat-val" id="ns-sr">0.00</span><span class="bstat-lbl">SR</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bowler Card -->
+                <div class="card glass-card">
+                    <h3 class="card-title"><span class="card-icon">🎯</span> Bowler</h3>
+                    <div class="bowler-container">
+                        <div class="bowler-name" id="bowler-name">—</div>
+                        <div class="bowler-stats">
+                            <div class="bstat"><span class="bstat-val" id="bowler-overs">0</span><span class="bstat-lbl">O</span></div>
+                            <div class="bstat"><span class="bstat-val" id="bowler-runs">0</span><span class="bstat-lbl">R</span></div>
+                            <div class="bstat"><span class="bstat-val" id="bowler-wickets">0</span><span class="bstat-lbl">W</span></div>
+                            <div class="bstat"><span class="bstat-val" id="bowler-maidens">0</span><span class="bstat-lbl">M</span></div>
+                            <div class="bstat"><span class="bstat-val" id="bowler-econ">0.00</span><span class="bstat-lbl">Eco</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Partnership Card -->
+                <div class="card glass-card">
+                    <h3 class="card-title"><span class="card-icon">🤝</span> Partnership</h3>
+                    <div class="partnership-display">
+                        <span class="partnership-runs" id="partnership-runs">0</span>
+                        <span class="partnership-balls">(<span id="partnership-balls">0</span> balls)</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ▬▬▬ CENTER COLUMN: Ball Entry ▬▬▬ -->
+            <section class="col-entry">
+
+                <!-- Step 1: Runs -->
+                <div class="card glass-card">
+                    <h3 class="card-title">Runs Scored</h3>
+                    <div class="runs-grid" id="runs-grid"></div>
+                </div>
+
+                <!-- Step 2: Extras -->
+                <div class="card glass-card">
+                    <h3 class="card-title">Extras</h3>
+                    <div class="extras-grid" id="extras-grid"></div>
+                </div>
+
+                <!-- Step 3: Extra Runs -->
+                <div class="card glass-card hidden" id="extra-runs-card">
+                    <h3 class="card-title">Extra Runs</h3>
+                    <div class="extra-runs-grid" id="extra-runs-grid"></div>
+                </div>
+
+                <!-- Step 4: Wicket -->
+                <div class="card glass-card">
+                    <h3 class="card-title">Wicket</h3>
+                    <div class="wicket-toggle-wrapper">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="wicket-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label" id="wicket-toggle-label">No Wicket</span>
+                    </div>
+                    <div class="dismissal-grid hidden" id="dismissal-grid"></div>
+                    <div class="runout-runs hidden" id="runout-runs-container">
+                        <label>Completed Runs on Run Out:</label>
+                        <div class="runout-runs-grid" id="runout-runs-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Additional Options -->
+                <div class="card glass-card">
+                    <h3 class="card-title">Additional Options</h3>
+                    <div class="additional-grid" id="additional-grid"></div>
+                </div>
+
+                <!-- Live Ball Summary -->
+                <div class="card glass-card ball-summary-card" id="ball-summary-card">
+                    <h3 class="card-title"><span class="live-dot"></span> Ball Summary</h3>
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span class="summary-label">Batsman Runs</span>
+                            <span class="summary-value" id="sum-bat-runs">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Extras</span>
+                            <span class="summary-value" id="sum-extras">None</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Added</span>
+                            <span class="summary-value highlight" id="sum-total">0</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Legal Ball</span>
+                            <span class="summary-value" id="sum-legal">Yes</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Wicket</span>
+                            <span class="summary-value" id="sum-wicket">No</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ▬▬▬ RIGHT COLUMN: History & Stats ▬▬▬ -->
+            <section class="col-history">
+
+                <!-- Current Over Timeline -->
+                <div class="card glass-card">
+                    <h3 class="card-title"><span class="card-icon">⚡</span> This Over</h3>
+                    <div class="over-timeline" id="current-over-timeline">
+                        <span class="empty-over-msg">No deliveries yet</span>
+                    </div>
+                </div>
+
+                <!-- Recent Overs Accordion -->
+                <div class="card glass-card">
+                    <h3 class="card-title">Recent Overs</h3>
+                    <div class="recent-overs-list" id="recent-overs-list">
+                        <span class="empty-over-msg">No completed overs</span>
+                    </div>
+                </div>
+
+                <!-- Statistics Grid -->
+                <div class="card glass-card">
+                    <h3 class="card-title"><span class="card-icon">📊</span> Statistics</h3>
+                    <div class="stats-grid" id="stats-grid">
+                        <div class="stat-card"><div class="stat-val" id="stat-runs">0</div><div class="stat-lbl">Runs</div></div>
+                        <div class="stat-card"><div class="stat-val" id="stat-wickets">0</div><div class="stat-lbl">Wickets</div></div>
+                        <div class="stat-card"><div class="stat-val" id="stat-overs">0.0</div><div class="stat-lbl">Overs</div></div>
+                        <div class="stat-card"><div class="stat-val" id="stat-rr">0.00</div><div class="stat-lbl">Run Rate</div></div>
+                        <div class="stat-card"><div class="stat-val" id="stat-boundaries">0</div><div class="stat-lbl">Boundaries</div></div>
+                        <div class="stat-card"><div class="stat-val" id="stat-dots">0</div><div class="stat-lbl">Dot Balls</div></div>
+                        <div class="stat-card"><div class="stat-val" id="stat-extras">0</div><div class="stat-lbl">Extras</div></div>
+                        <div class="stat-card"><div class="stat-val" id="stat-partnership">0</div><div class="stat-lbl">Partnership</div></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ─── Full Scorecard Section ─── -->
+        <section class="scorecard-section">
+            <div class="card glass-card">
+                <h3 class="card-title scorecard-title">📋 Full Scorecard</h3>
+
+                <div class="scorecard-tabs" id="scorecard-tabs">
+                    <button class="sc-tab active" data-tab="batting">Batting</button>
+                    <button class="sc-tab" data-tab="bowling">Bowling</button>
+                    <button class="sc-tab" data-tab="extras">Extras</button>
+                    <button class="sc-tab" data-tab="fow">Fall of Wickets</button>
+                </div>
+
+                <div class="scorecard-content" id="scorecard-content">
+                    <!-- Batting -->
+                    <div class="sc-pane active" id="sc-batting">
+                        <div class="table-wrapper">
+                            <table class="sc-table">
+                                <thead>
+                                    <tr>
+                                        <th class="col-name">Batsman</th>
+                                        <th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th>
+                                        <th class="col-dismissal">Dismissal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sc-batting-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Bowling -->
+                    <div class="sc-pane" id="sc-bowling">
+                        <div class="table-wrapper">
+                            <table class="sc-table">
+                                <thead>
+                                    <tr>
+                                        <th class="col-name">Bowler</th>
+                                        <th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sc-bowling-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Extras -->
+                    <div class="sc-pane" id="sc-extras">
+                        <div class="extras-breakdown">
+                            <div class="ext-item"><span class="ext-label">Wides</span><span class="ext-val" id="sc-wides">0</span></div>
+                            <div class="ext-item"><span class="ext-label">No Balls</span><span class="ext-val" id="sc-noballs">0</span></div>
+                            <div class="ext-item"><span class="ext-label">Byes</span><span class="ext-val" id="sc-byes">0</span></div>
+                            <div class="ext-item"><span class="ext-label">Leg Byes</span><span class="ext-val" id="sc-legbyes">0</span></div>
+                            <div class="ext-item"><span class="ext-label">Penalties</span><span class="ext-val" id="sc-penalties">0</span></div>
+                            <div class="ext-item ext-total"><span class="ext-label">Total Extras</span><span class="ext-val" id="sc-total-extras">0</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Fall of Wickets -->
+                    <div class="sc-pane" id="sc-fow">
+                        <div class="fow-list" id="fow-list">
+                            <span class="empty-over-msg">No wickets fallen</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── Bottom Sticky Action Bar ─── -->
+        <nav class="bottom-bar" id="bottom-bar">
+            <button class="bar-btn" id="prev-ball-btn" title="View Previous Ball">
+                <span class="bar-icon">◀</span><span class="bar-label">Previous</span>
+            </button>
+            <button class="bar-btn bar-btn-warn" id="undo-btn" title="Undo Last Ball">
+                <span class="bar-icon">↩</span><span class="bar-label">Undo</span>
+            </button>
+            <button class="bar-btn bar-btn-save" id="save-btn" title="Save Delivery">
+                <span class="bar-icon">✓</span><span class="bar-label">Save Ball</span>
+            </button>
+            <button class="bar-btn bar-btn-danger" id="end-innings-btn" title="End Innings">
+                <span class="bar-icon">⏹</span><span class="bar-label">End Innings</span>
+            </button>
+            <button class="bar-btn" id="settings-btn" title="Settings">
+                <span class="bar-icon">⚙</span><span class="bar-label">Settings</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- MODAL OVERLAY                               -->
+    <!-- ═══════════════════════════════════════════ -->
+    <div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-card glass-card" id="modal-card">
+            <!-- Dynamic content injected by JS -->
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
